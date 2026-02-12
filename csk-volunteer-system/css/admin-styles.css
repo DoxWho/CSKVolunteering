@@ -1,0 +1,813 @@
+/**
+ * CSK Volunteer System — Admin Dashboard Styles
+ *
+ * Styles for the WordPress admin interface. Integrates with the
+ * WordPress admin UI while maintaining CSK brand consistency.
+ *
+ * @package CSK_Volunteer
+ * @since   1.0.0
+ */
+
+/* ==================================================================
+   VARIABLES
+   ================================================================*/
+
+:root {
+    --csk-admin-primary: #1B4F72;
+    --csk-admin-secondary: #D4AF37;
+    --csk-admin-accent: #27AE60;
+    --csk-admin-error: #E74C3C;
+    --csk-admin-success: #2ECC71;
+    --csk-admin-warning: #F39C12;
+    --csk-admin-bg: #F8F9FA;
+    --csk-admin-border: #DEE2E6;
+    --csk-admin-text: #212529;
+    --csk-admin-text-secondary: #6C757D;
+    --csk-admin-radius: 8px;
+    --csk-admin-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* ==================================================================
+   LAYOUT
+   ================================================================*/
+
+.csk-admin-wrap {
+    max-width: 1400px;
+    margin: 20px 20px 20px 0;
+}
+
+.csk-admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.csk-admin-header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--csk-admin-primary);
+    margin: 0;
+}
+
+.csk-admin-header-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* ==================================================================
+   STAT CARDS
+   ================================================================*/
+
+.csk-admin-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.csk-admin-stat-card {
+    background: #fff;
+    border: 1px solid var(--csk-admin-border);
+    border-radius: var(--csk-admin-radius);
+    padding: 20px;
+    box-shadow: var(--csk-admin-shadow);
+    transition: transform 0.2s ease;
+}
+
+.csk-admin-stat-card:hover {
+    transform: translateY(-2px);
+}
+
+.csk-admin-stat-value {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--csk-admin-primary);
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.csk-admin-stat-value.accent {
+    color: var(--csk-admin-accent);
+}
+
+.csk-admin-stat-value.warning {
+    color: var(--csk-admin-warning);
+}
+
+.csk-admin-stat-value.error {
+    color: var(--csk-admin-error);
+}
+
+.csk-admin-stat-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--csk-admin-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.csk-admin-stat-trend {
+    font-size: 12px;
+    margin-top: 8px;
+    color: var(--csk-admin-text-secondary);
+}
+
+.csk-admin-stat-trend .up {
+    color: var(--csk-admin-success);
+}
+
+.csk-admin-stat-trend .down {
+    color: var(--csk-admin-error);
+}
+
+/* ==================================================================
+   ADMIN PANELS / SECTIONS
+   ================================================================*/
+
+.csk-admin-panel {
+    background: #fff;
+    border: 1px solid var(--csk-admin-border);
+    border-radius: var(--csk-admin-radius);
+    box-shadow: var(--csk-admin-shadow);
+    margin-bottom: 24px;
+    overflow: hidden;
+}
+
+.csk-admin-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--csk-admin-border);
+    background-color: #FAFBFC;
+}
+
+.csk-admin-panel-header h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--csk-admin-text);
+    margin: 0;
+}
+
+.csk-admin-panel-body {
+    padding: 20px;
+}
+
+.csk-admin-panel-footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--csk-admin-border);
+    background-color: #FAFBFC;
+    text-align: right;
+}
+
+/* Two-column layout */
+.csk-admin-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+}
+
+@media (min-width: 1024px) {
+    .csk-admin-grid-2 {
+        grid-template-columns: 2fr 1fr;
+    }
+}
+
+/* ==================================================================
+   ADMIN TABLE
+   ================================================================*/
+
+.csk-admin-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.csk-admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.csk-admin-table th {
+    background-color: #FAFBFC;
+    font-weight: 600;
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 2px solid var(--csk-admin-border);
+    color: var(--csk-admin-text);
+    white-space: nowrap;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.csk-admin-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--csk-admin-border);
+    vertical-align: middle;
+    color: var(--csk-admin-text);
+}
+
+.csk-admin-table tr:hover td {
+    background-color: rgba(27, 79, 114, 0.02);
+}
+
+.csk-admin-table tr:last-child td {
+    border-bottom: none;
+}
+
+/* Status badges in table */
+.csk-admin-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.csk-admin-status-active {
+    background-color: #D5F5E3;
+    color: #1a7a42;
+}
+
+.csk-admin-status-filled {
+    background-color: #D6EAF8;
+    color: var(--csk-admin-primary);
+}
+
+.csk-admin-status-archived {
+    background-color: #E9ECEF;
+    color: var(--csk-admin-text-secondary);
+}
+
+.csk-admin-status-cancelled {
+    background-color: #FADBD8;
+    color: #922b21;
+}
+
+.csk-admin-status-open {
+    background-color: #FDEBD0;
+    color: #7d5a00;
+}
+
+.csk-admin-status-in-progress {
+    background-color: #D6EAF8;
+    color: var(--csk-admin-primary);
+}
+
+.csk-admin-status-fulfilled {
+    background-color: #D5F5E3;
+    color: #1a7a42;
+}
+
+.csk-admin-status-closed {
+    background-color: #E9ECEF;
+    color: var(--csk-admin-text-secondary);
+}
+
+.csk-admin-status-urgent {
+    background-color: #FADBD8;
+    color: #922b21;
+    font-weight: 700;
+}
+
+/* ==================================================================
+   ADMIN BUTTONS
+   ================================================================*/
+
+.csk-admin-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.csk-admin-btn:focus-visible {
+    outline: 2px solid var(--csk-admin-primary);
+    outline-offset: 2px;
+}
+
+.csk-admin-btn-primary {
+    background-color: var(--csk-admin-primary);
+    color: #fff;
+}
+
+.csk-admin-btn-primary:hover {
+    background-color: #154360;
+    color: #fff;
+}
+
+.csk-admin-btn-accent {
+    background-color: var(--csk-admin-accent);
+    color: #fff;
+}
+
+.csk-admin-btn-accent:hover {
+    background-color: #219a52;
+    color: #fff;
+}
+
+.csk-admin-btn-secondary {
+    background-color: #f0f0f0;
+    color: var(--csk-admin-text);
+    border: 1px solid var(--csk-admin-border);
+}
+
+.csk-admin-btn-secondary:hover {
+    background-color: #e0e0e0;
+    color: var(--csk-admin-text);
+}
+
+.csk-admin-btn-danger {
+    background-color: #fff;
+    color: var(--csk-admin-error);
+    border: 1px solid var(--csk-admin-error);
+}
+
+.csk-admin-btn-danger:hover {
+    background-color: var(--csk-admin-error);
+    color: #fff;
+}
+
+.csk-admin-btn-sm {
+    padding: 4px 10px;
+    font-size: 12px;
+}
+
+.csk-admin-btn-icon {
+    padding: 6px;
+    background: none;
+    border: 1px solid var(--csk-admin-border);
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--csk-admin-text-secondary);
+    transition: all 0.2s ease;
+}
+
+.csk-admin-btn-icon:hover {
+    border-color: var(--csk-admin-primary);
+    color: var(--csk-admin-primary);
+    background-color: rgba(27, 79, 114, 0.04);
+}
+
+/* ==================================================================
+   ADMIN FORMS
+   ================================================================*/
+
+.csk-admin-form {
+    max-width: 800px;
+}
+
+.csk-admin-form-group {
+    margin-bottom: 20px;
+}
+
+.csk-admin-form-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+}
+
+@media (min-width: 768px) {
+    .csk-admin-form-row {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.csk-admin-form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--csk-admin-text);
+    margin-bottom: 6px;
+}
+
+.csk-admin-form-label .required {
+    color: var(--csk-admin-error);
+}
+
+.csk-admin-form-input,
+.csk-admin-form-textarea,
+.csk-admin-form-select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--csk-admin-border);
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--csk-admin-text);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    background-color: #fff;
+}
+
+.csk-admin-form-input:focus,
+.csk-admin-form-textarea:focus,
+.csk-admin-form-select:focus {
+    outline: none;
+    border-color: var(--csk-admin-primary);
+    box-shadow: 0 0 0 3px rgba(27, 79, 114, 0.15);
+}
+
+.csk-admin-form-textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.csk-admin-form-help {
+    font-size: 12px;
+    color: var(--csk-admin-text-secondary);
+    margin-top: 4px;
+}
+
+/* Toggle switch */
+.csk-admin-toggle {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+}
+
+.csk-admin-toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.csk-admin-toggle-slider {
+    position: absolute;
+    inset: 0;
+    background-color: #ccc;
+    border-radius: 24px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.csk-admin-toggle-slider::before {
+    content: "";
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #fff;
+    border-radius: 50%;
+    transition: transform 0.2s ease;
+}
+
+.csk-admin-toggle input:checked + .csk-admin-toggle-slider {
+    background-color: var(--csk-admin-accent);
+}
+
+.csk-admin-toggle input:checked + .csk-admin-toggle-slider::before {
+    transform: translateX(20px);
+}
+
+/* ==================================================================
+   ACTIVITY FEED
+   ================================================================*/
+
+.csk-admin-activity {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.csk-admin-activity li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--csk-admin-border);
+    font-size: 13px;
+    color: var(--csk-admin-text);
+}
+
+.csk-admin-activity li:last-child {
+    border-bottom: none;
+}
+
+.csk-admin-activity-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+}
+
+.csk-admin-activity-icon.signup {
+    background-color: #D5F5E3;
+    color: var(--csk-admin-accent);
+}
+
+.csk-admin-activity-icon.request {
+    background-color: #FDEBD0;
+    color: var(--csk-admin-warning);
+}
+
+.csk-admin-activity-icon.milestone {
+    background-color: #FCF3CF;
+    color: var(--csk-admin-secondary);
+}
+
+.csk-admin-activity-icon.opportunity {
+    background-color: #D6EAF8;
+    color: var(--csk-admin-primary);
+}
+
+.csk-admin-activity-content strong {
+    color: var(--csk-admin-primary);
+}
+
+.csk-admin-activity-time {
+    font-size: 12px;
+    color: var(--csk-admin-text-secondary);
+    margin-top: 2px;
+}
+
+/* ==================================================================
+   CHART PLACEHOLDER
+   ================================================================*/
+
+.csk-admin-chart-placeholder {
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--csk-admin-bg);
+    border-radius: var(--csk-admin-radius);
+    color: var(--csk-admin-text-secondary);
+    font-size: 14px;
+}
+
+/* ==================================================================
+   COMMITTEE BREAKDOWN
+   ================================================================*/
+
+.csk-admin-committee-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.csk-admin-committee-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--csk-admin-border);
+    font-size: 14px;
+}
+
+.csk-admin-committee-item:last-child {
+    border-bottom: none;
+}
+
+.csk-admin-committee-name {
+    font-weight: 600;
+    color: var(--csk-admin-text);
+}
+
+.csk-admin-committee-count {
+    background-color: var(--csk-admin-primary);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* ==================================================================
+   SETTINGS PAGE
+   ================================================================*/
+
+.csk-admin-settings-section {
+    margin-bottom: 32px;
+}
+
+.csk-admin-settings-section h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--csk-admin-primary);
+    margin: 0 0 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--csk-admin-secondary);
+}
+
+/* ==================================================================
+   ADMIN NOTICES
+   ================================================================*/
+
+.csk-admin-notice {
+    padding: 12px 16px;
+    border-radius: var(--csk-admin-radius);
+    font-size: 14px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.csk-admin-notice-success {
+    background-color: #D5F5E3;
+    border: 1px solid var(--csk-admin-success);
+    color: #1a7a42;
+}
+
+.csk-admin-notice-error {
+    background-color: #FADBD8;
+    border: 1px solid var(--csk-admin-error);
+    color: #922b21;
+}
+
+.csk-admin-notice-warning {
+    background-color: #FDEBD0;
+    border: 1px solid var(--csk-admin-warning);
+    color: #7d5a00;
+}
+
+.csk-admin-notice-info {
+    background-color: #D6EAF8;
+    border: 1px solid #2471A3;
+    color: var(--csk-admin-primary);
+}
+
+/* ==================================================================
+   EMPTY STATE
+   ================================================================*/
+
+.csk-admin-empty {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--csk-admin-text-secondary);
+}
+
+.csk-admin-empty h3 {
+    font-size: 18px;
+    color: var(--csk-admin-text);
+    margin: 0 0 8px;
+}
+
+.csk-admin-empty p {
+    font-size: 14px;
+    margin: 0 0 16px;
+}
+
+/* ==================================================================
+   LOADING
+   ================================================================*/
+
+.csk-admin-loading {
+    text-align: center;
+    padding: 40px;
+}
+
+.csk-admin-spinner {
+    display: inline-block;
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--csk-admin-border);
+    border-top-color: var(--csk-admin-primary);
+    border-radius: 50%;
+    animation: csk-admin-spin 0.7s linear infinite;
+}
+
+@keyframes csk-admin-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ==================================================================
+   TAB NAVIGATION (admin)
+   ================================================================*/
+
+.csk-admin-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid var(--csk-admin-border);
+    margin-bottom: 24px;
+}
+
+.csk-admin-tab {
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--csk-admin-text-secondary);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    margin-bottom: -2px;
+    transition: all 0.2s ease;
+}
+
+.csk-admin-tab:hover {
+    color: var(--csk-admin-primary);
+}
+
+.csk-admin-tab.active {
+    color: var(--csk-admin-primary);
+    border-bottom-color: var(--csk-admin-primary);
+}
+
+/* ==================================================================
+   SEARCH & FILTERS (admin)
+   ================================================================*/
+
+.csk-admin-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.csk-admin-search {
+    position: relative;
+    max-width: 300px;
+    flex: 1;
+}
+
+.csk-admin-search input {
+    width: 100%;
+    padding: 8px 12px 8px 36px;
+    border: 1px solid var(--csk-admin-border);
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.csk-admin-search input:focus {
+    outline: none;
+    border-color: var(--csk-admin-primary);
+    box-shadow: 0 0 0 3px rgba(27, 79, 114, 0.15);
+}
+
+.csk-admin-search svg {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: var(--csk-admin-text-secondary);
+    pointer-events: none;
+}
+
+.csk-admin-filters {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.csk-admin-filters select {
+    padding: 8px 12px;
+    border: 1px solid var(--csk-admin-border);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--csk-admin-text);
+    background-color: #fff;
+}
+
+/* ==================================================================
+   RESPONSIVE ADJUSTMENTS
+   ================================================================*/
+
+@media (max-width: 782px) {
+    .csk-admin-wrap {
+        margin: 10px 0;
+    }
+
+    .csk-admin-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .csk-admin-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .csk-admin-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .csk-admin-search {
+        max-width: none;
+    }
+}
