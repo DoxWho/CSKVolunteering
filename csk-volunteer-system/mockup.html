@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSK Volunteer Management System — Interactive Mockup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        /* ============================================================
+           CSS CUSTOM PROPERTIES
+           ============================================================ */
+        :root {
+            --csk-primary: #1B4F72;
+            --csk-primary-light: #2471A3;
+            --csk-primary-dark: #154360;
+            --csk-secondary: #D4AF37;
+            --csk-secondary-light: #E0C56A;
+            --csk-accent: #27AE60;
+            --csk-accent-light: #2ECC71;
+            --csk-error: #E74C3C;
+            --csk-error-light: #FADBD8;
+            --csk-success: #2ECC71;
+            --csk-success-light: #D5F5E3;
+            --csk-warning: #F39C12;
+            --csk-warning-light: #FDEBD0;
+            --csk-bg: #F8F9FA;
+            --csk-bg-white: #FFFFFF;
+            --csk-text: #212529;
+            --csk-text-secondary: #6C757D;
+            --csk-text-light: #ADB5BD;
+            --csk-border: #DEE2E6;
+            --csk-border-light: #E9ECEF;
+            --csk-font: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            --csk-font-heading: "Open Sans", var(--csk-font);
+            --csk-radius: 8px;
+            --csk-radius-sm: 4px;
+            --csk-radius-lg: 12px;
+            --csk-shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+            --csk-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            --csk-shadow-lg: 0 4px 16px rgba(0,0,0,0.12);
+            --csk-shadow-xl: 0 8px 30px rgba(0,0,0,0.15);
+            --csk-transition: 0.2s ease;
+            --csk-transition-slow: 0.3s ease;
+        }
+
+        /* ============================================================
+           RESET & BASE
+           ============================================================ */
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            margin: 0; padding: 0;
+            font-family: var(--csk-font);
+            font-size: 16px; line-height: 1.6;
+            color: var(--csk-text);
+            background-color: var(--csk-bg);
+            -webkit-font-smoothing: antialiased;
+        }
+        img { max-width: 100%; height: auto; }
+        [x-cloak] { display: none !important; }
+
+        /* ============================================================
+           CONTAINER
+           ============================================================ */
+        .csk-container { max-width: 1200px; margin: 0 auto; padding: 24px 16px; }
+
+        /* ============================================================
+           HERO
+           ============================================================ */
+        .csk-hero {
+            background: linear-gradient(135deg, var(--csk-primary) 0%, var(--csk-primary-dark) 100%);
+            color: #fff; padding: 48px 32px; border-radius: var(--csk-radius-lg);
+            margin-bottom: 24px; text-align: center; position: relative; overflow: hidden;
+        }
+        .csk-hero::before {
+            content: ""; position: absolute; top: -60px; right: -60px;
+            width: 200px; height: 200px; border-radius: 50%;
+            background: rgba(212,175,55,0.1);
+        }
+        .csk-hero::after {
+            content: ""; position: absolute; bottom: -40px; left: -40px;
+            width: 150px; height: 150px; border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+        }
+        .csk-hero h1 {
+            font-family: var(--csk-font-heading); font-size: 30px; font-weight: 800;
+            margin: 0 0 8px; color: #fff; position: relative;
+        }
+        .csk-hero p { font-size: 18px; opacity: 0.9; margin: 0; position: relative; }
+        .csk-hero .highlight { color: var(--csk-secondary); }
+        @media (min-width: 768px) {
+            .csk-hero { padding: 56px 48px; }
+            .csk-hero h1 { font-size: 36px; }
+        }
+
+        /* ============================================================
+           TABS
+           ============================================================ */
+        .csk-tabs {
+            display: flex; gap: 4px; border-bottom: 2px solid var(--csk-border);
+            margin-bottom: 24px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+        }
+        .csk-tab {
+            padding: 10px 20px; font-size: 14px; font-weight: 600;
+            color: var(--csk-text-secondary); background: none; border: none;
+            border-bottom: 2px solid transparent; cursor: pointer;
+            white-space: nowrap; transition: all var(--csk-transition); margin-bottom: -2px;
+        }
+        .csk-tab:hover { color: var(--csk-primary); }
+        .csk-tab.active { color: var(--csk-primary); border-bottom-color: var(--csk-primary); }
+        .csk-tab:focus-visible { outline: 2px solid var(--csk-primary); outline-offset: 2px; border-radius: var(--csk-radius-sm); }
+
+        /* ============================================================
+           LAYOUT (sidebar + content)
+           ============================================================ */
+        .csk-main-layout { display: flex; flex-direction: column; gap: 24px; }
+        @media (min-width: 768px) {
+            .csk-main-layout { flex-direction: row; }
+            .csk-sidebar { width: 300px; flex-shrink: 0; }
+            .csk-content { flex: 1; min-width: 0; }
+        }
+
+        /* ============================================================
+           FILTER PANEL
+           ============================================================ */
+        .csk-filter-toggle {
+            display: flex; align-items: center; gap: 8px; padding: 10px 16px;
+            background: var(--csk-bg-white); border: 1px solid var(--csk-border);
+            border-radius: var(--csk-radius); cursor: pointer; font-size: 14px;
+            font-weight: 600; color: var(--csk-primary); width: 100%; justify-content: center;
+            transition: all var(--csk-transition); margin-bottom: 16px;
+        }
+        .csk-filter-toggle:hover { background-color: var(--csk-bg); border-color: var(--csk-primary); }
+        @media (min-width: 768px) { .csk-filter-toggle { display: none; } }
+
+        .csk-filter-panel {
+            background: var(--csk-bg-white); border: 1px solid var(--csk-border);
+            border-radius: var(--csk-radius); padding: 20px; box-shadow: var(--csk-shadow-sm);
+        }
+        .csk-filter-panel.collapsed { display: none; }
+        @media (min-width: 768px) { .csk-filter-panel.collapsed { display: block; } }
+
+        .csk-filter-section {
+            margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--csk-border-light);
+        }
+        .csk-filter-section:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+        .csk-filter-section h3 {
+            font-size: 12px; font-weight: 700; color: var(--csk-text);
+            margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+
+        .csk-search-wrapper { position: relative; }
+        .csk-search-wrapper svg {
+            position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+            width: 16px; height: 16px; color: var(--csk-text-light); pointer-events: none;
+        }
+        .csk-search-input {
+            width: 100%; padding: 9px 10px 9px 34px; border: 1px solid var(--csk-border);
+            border-radius: var(--csk-radius); font-size: 14px; font-family: var(--csk-font);
+            color: var(--csk-text); transition: border-color var(--csk-transition), box-shadow var(--csk-transition);
+        }
+        .csk-search-input:focus {
+            outline: none; border-color: var(--csk-primary);
+            box-shadow: 0 0 0 3px rgba(27,79,114,0.15);
+        }
+        .csk-search-input::placeholder { color: var(--csk-text-light); }
+
+        .csk-select {
+            width: 100%; padding: 9px 30px 9px 10px; border: 1px solid var(--csk-border);
+            border-radius: var(--csk-radius); font-size: 14px; font-family: var(--csk-font);
+            color: var(--csk-text); background-color: #fff; cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236C757D' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 10px center;
+        }
+        .csk-select:focus {
+            outline: none; border-color: var(--csk-primary);
+            box-shadow: 0 0 0 3px rgba(27,79,114,0.15);
+        }
+
+        .csk-checkbox-group { display: flex; flex-wrap: wrap; gap: 6px; }
+        .csk-checkbox-label {
+            display: flex; align-items: center; gap: 4px; font-size: 13px;
+            color: var(--csk-text); cursor: pointer; padding: 4px 10px;
+            border: 1px solid var(--csk-border); border-radius: var(--csk-radius-sm);
+            transition: all var(--csk-transition); user-select: none;
+        }
+        .csk-checkbox-label:hover { border-color: var(--csk-primary); background-color: rgba(27,79,114,0.04); }
+        .csk-checkbox-label input[type="checkbox"],
+        .csk-checkbox-label input[type="radio"] { accent-color: var(--csk-primary); cursor: pointer; }
+
+        .csk-toggle-wrapper { display: flex; align-items: center; gap: 10px; }
+        .csk-toggle {
+            position: relative; width: 44px; height: 24px; background-color: var(--csk-border);
+            border-radius: 12px; cursor: pointer; border: none; padding: 0;
+            transition: background-color var(--csk-transition);
+        }
+        .csk-toggle.on { background-color: var(--csk-accent); }
+        .csk-toggle::after {
+            content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
+            background: #fff; border-radius: 50%; transition: transform var(--csk-transition);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        .csk-toggle.on::after { transform: translateX(20px); }
+        .csk-toggle-label { font-size: 14px; font-weight: 600; color: var(--csk-text); }
+
+        .csk-filter-actions { display: flex; gap: 8px; margin-top: 16px; }
+        .csk-filter-count {
+            font-size: 12px; color: var(--csk-text-secondary); margin-top: 12px; text-align: center;
+        }
+
+        /* ============================================================
+           BUTTONS
+           ============================================================ */
+        .csk-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 8px 16px; font-family: var(--csk-font); font-size: 14px; font-weight: 600;
+            border: none; border-radius: var(--csk-radius); cursor: pointer;
+            transition: all var(--csk-transition); text-decoration: none; line-height: 1.4; white-space: nowrap;
+        }
+        .csk-btn:focus-visible { outline: 2px solid var(--csk-primary); outline-offset: 2px; }
+        .csk-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .csk-btn-primary { background-color: var(--csk-primary); color: #fff; }
+        .csk-btn-primary:hover:not(:disabled) { background-color: var(--csk-primary-dark); transform: translateY(-1px); box-shadow: var(--csk-shadow); }
+        .csk-btn-accent { background-color: var(--csk-accent); color: #fff; }
+        .csk-btn-accent:hover:not(:disabled) { background-color: #219a52; transform: translateY(-1px); box-shadow: var(--csk-shadow); }
+        .csk-btn-secondary { background-color: var(--csk-bg); color: var(--csk-text); border: 1px solid var(--csk-border); }
+        .csk-btn-secondary:hover:not(:disabled) { background-color: var(--csk-border-light); border-color: var(--csk-text-light); }
+        .csk-btn-sm { padding: 5px 12px; font-size: 13px; }
+        .csk-btn-lg { padding: 14px 28px; font-size: 16px; }
+        .csk-btn-block { width: 100%; }
+
+        /* ============================================================
+           OPPORTUNITY CARDS
+           ============================================================ */
+        .csk-opportunity-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        @media (min-width: 640px) { .csk-opportunity-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        .csk-card {
+            background: var(--csk-bg-white); border: 1px solid var(--csk-border);
+            border-radius: var(--csk-radius); padding: 24px;
+            transition: all var(--csk-transition-slow); box-shadow: var(--csk-shadow-sm);
+            display: flex; flex-direction: column;
+        }
+        .csk-card:hover { box-shadow: var(--csk-shadow); border-color: var(--csk-primary-light); transform: translateY(-2px); }
+        .csk-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
+
+        .csk-badge {
+            display: inline-flex; align-items: center; padding: 2px 10px; font-size: 11px;
+            font-weight: 700; border-radius: 100px; white-space: nowrap;
+            text-transform: uppercase; letter-spacing: 0.3px;
+        }
+        .csk-badge-committee { background-color: var(--csk-primary); color: #fff; }
+        .csk-badge-urgent {
+            background-color: var(--csk-error); color: #fff;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        .csk-badge-type { background-color: var(--csk-bg); color: var(--csk-text-secondary); border: 1px solid var(--csk-border); }
+
+        .csk-card-title {
+            font-family: var(--csk-font-heading); font-size: 18px; font-weight: 700;
+            color: var(--csk-primary); margin: 0 0 6px; line-height: 1.3;
+        }
+        .csk-card-description { font-size: 14px; color: var(--csk-text-secondary); margin: 0 0 16px; line-height: 1.5; flex: 1; }
+        .csk-card-meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--csk-text-secondary); margin-bottom: 14px; }
+        .csk-card-meta-item { display: flex; align-items: center; gap: 4px; }
+        .csk-card-meta-item svg { width: 15px; height: 15px; flex-shrink: 0; color: var(--csk-text-light); }
+
+        .csk-spots-bar { margin-bottom: 14px; }
+        .csk-spots-text { font-size: 13px; font-weight: 600; color: var(--csk-text); margin-bottom: 4px; }
+        .csk-spots-text .filled { color: var(--csk-accent); }
+        .csk-spots-text .total { color: var(--csk-text-secondary); }
+        .csk-progress { width: 100%; height: 6px; background-color: var(--csk-border-light); border-radius: 3px; overflow: hidden; }
+        .csk-progress-bar { height: 100%; border-radius: 3px; transition: width var(--csk-transition-slow); background-color: var(--csk-accent); }
+        .csk-progress-bar.almost-full { background-color: var(--csk-warning); }
+        .csk-progress-bar.full { background-color: var(--csk-error); }
+
+        .csk-card-actions {
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+            margin-top: auto; padding-top: 14px; border-top: 1px solid var(--csk-border-light);
+        }
+
+        /* ============================================================
+           MODALS
+           ============================================================ */
+        .csk-modal-overlay {
+            position: fixed; inset: 0; background-color: rgba(0,0,0,0.5); z-index: 10000;
+            display: flex; align-items: center; justify-content: center; padding: 16px;
+            opacity: 0; pointer-events: none; transition: opacity var(--csk-transition);
+        }
+        .csk-modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .csk-modal {
+            background: var(--csk-bg-white); border-radius: var(--csk-radius-lg);
+            width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto;
+            box-shadow: var(--csk-shadow-xl); transform: translateY(20px);
+            transition: transform var(--csk-transition-slow);
+        }
+        .csk-modal-overlay.active .csk-modal { transform: translateY(0); }
+        .csk-modal-header {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            padding: 24px; border-bottom: 1px solid var(--csk-border-light);
+        }
+        .csk-modal-header h2 {
+            font-family: var(--csk-font-heading); font-size: 20px; font-weight: 700;
+            color: var(--csk-primary); margin: 0;
+        }
+        .csk-modal-close {
+            background: none; border: none; cursor: pointer; padding: 4px;
+            color: var(--csk-text-light); transition: color var(--csk-transition); line-height: 1;
+        }
+        .csk-modal-close:hover { color: var(--csk-text); }
+        .csk-modal-close svg { width: 24px; height: 24px; }
+        .csk-modal-body { padding: 24px; }
+        .csk-modal-footer {
+            padding: 16px 24px; border-top: 1px solid var(--csk-border-light);
+            display: flex; justify-content: flex-end; gap: 8px;
+        }
+
+        /* Detail view */
+        .csk-detail-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+        .csk-detail-description { font-size: 15px; color: var(--csk-text); line-height: 1.7; margin-bottom: 20px; }
+        .csk-detail-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+        @media (max-width: 480px) { .csk-detail-info-grid { grid-template-columns: 1fr; } }
+        .csk-detail-info-item { display: flex; align-items: flex-start; gap: 8px; }
+        .csk-detail-info-item svg { width: 20px; height: 20px; color: var(--csk-primary); flex-shrink: 0; margin-top: 2px; }
+        .csk-detail-info-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--csk-text-light); font-weight: 700; margin-bottom: 2px; }
+        .csk-detail-info-value { font-size: 14px; color: var(--csk-text); font-weight: 500; }
+
+        .csk-signup-list { list-style: none; padding: 0; margin: 0; }
+        .csk-signup-list li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--csk-border-light); font-size: 14px; }
+        .csk-signup-list li:last-child { border-bottom: none; }
+        .csk-signup-avatar {
+            width: 30px; height: 30px; border-radius: 50%; background-color: var(--csk-primary);
+            color: #fff; display: flex; align-items: center; justify-content: center;
+            font-size: 11px; font-weight: 700; flex-shrink: 0;
+        }
+        .csk-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+        .csk-tag {
+            display: inline-flex; padding: 2px 8px; font-size: 12px; font-weight: 500;
+            color: var(--csk-primary); background-color: rgba(27,79,114,0.08); border-radius: var(--csk-radius-sm);
+        }
+
+        /* ============================================================
+           FORMS
+           ============================================================ */
+        .csk-form-group { margin-bottom: 16px; }
+        .csk-form-label { display: block; font-size: 14px; font-weight: 600; color: var(--csk-text); margin-bottom: 4px; }
+        .csk-form-label .required { color: var(--csk-error); margin-left: 2px; }
+        .csk-form-input, .csk-form-textarea, .csk-form-select {
+            width: 100%; padding: 10px 12px; border: 1px solid var(--csk-border);
+            border-radius: var(--csk-radius); font-size: 15px; font-family: var(--csk-font);
+            color: var(--csk-text); transition: border-color var(--csk-transition), box-shadow var(--csk-transition);
+            background-color: #fff;
+        }
+        .csk-form-input:focus, .csk-form-textarea:focus, .csk-form-select:focus {
+            outline: none; border-color: var(--csk-primary); box-shadow: 0 0 0 3px rgba(27,79,114,0.15);
+        }
+        .csk-form-input::placeholder, .csk-form-textarea::placeholder { color: var(--csk-text-light); }
+        .csk-form-textarea { min-height: 90px; resize: vertical; }
+        .csk-form-error { font-size: 13px; color: var(--csk-error); margin-top: 4px; }
+        .csk-radio-group { display: flex; gap: 16px; flex-wrap: wrap; }
+        .csk-radio-label { display: flex; align-items: center; gap: 4px; font-size: 14px; cursor: pointer; }
+        .csk-radio-label input[type="radio"] { accent-color: var(--csk-primary); }
+
+        /* ============================================================
+           SUPPORT FORM
+           ============================================================ */
+        .csk-support-form {
+            background: var(--csk-bg-white); border: 1px solid var(--csk-border);
+            border-radius: var(--csk-radius); padding: 28px; box-shadow: var(--csk-shadow-sm);
+            max-width: 700px; margin: 0 auto;
+        }
+        .csk-support-form h2 { font-family: var(--csk-font-heading); font-size: 22px; color: var(--csk-primary); margin: 0 0 6px; }
+        .csk-support-form .csk-form-intro { color: var(--csk-text-secondary); margin-bottom: 20px; font-size: 14px; line-height: 1.6; }
+        .csk-section-heading {
+            margin: 24px 0 12px; font-size: 12px; text-transform: uppercase;
+            letter-spacing: 0.5px; color: var(--csk-primary); font-weight: 700;
+        }
+
+        .csk-support-type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        @media (max-width: 480px) { .csk-support-type-grid { grid-template-columns: repeat(2, 1fr); } }
+        .csk-support-type-btn {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            padding: 14px; border: 2px solid var(--csk-border); border-radius: var(--csk-radius);
+            background: #fff; cursor: pointer; transition: all var(--csk-transition); text-align: center;
+        }
+        .csk-support-type-btn:hover { border-color: var(--csk-primary-light); background-color: rgba(27,79,114,0.04); }
+        .csk-support-type-btn.selected { border-color: var(--csk-primary); background-color: rgba(27,79,114,0.08); color: var(--csk-primary); }
+        .csk-support-type-btn .icon { font-size: 26px; }
+        .csk-support-type-btn span:last-child { font-size: 13px; font-weight: 600; }
+
+        .csk-urgency-group { display: flex; gap: 8px; flex-wrap: wrap; }
+        .csk-urgency-btn {
+            flex: 1; min-width: 90px; padding: 10px 14px; border: 2px solid var(--csk-border);
+            border-radius: var(--csk-radius); background: #fff; cursor: pointer;
+            font-size: 14px; font-weight: 600; text-align: center; transition: all var(--csk-transition);
+        }
+        .csk-urgency-btn:hover { border-color: var(--csk-primary-light); }
+        .csk-urgency-btn.selected { border-color: var(--csk-primary); background-color: var(--csk-primary); color: #fff; }
+        .csk-urgency-btn.selected.urgent { border-color: var(--csk-error); background-color: var(--csk-error); }
+
+        .csk-privacy-notice {
+            background-color: var(--csk-bg); border: 1px solid var(--csk-border-light);
+            border-radius: var(--csk-radius); padding: 14px; font-size: 13px;
+            color: var(--csk-text-secondary); display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px;
+        }
+        .csk-privacy-notice svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--csk-primary); margin-top: 1px; }
+
+        /* ============================================================
+           PREFERENCE CENTER
+           ============================================================ */
+        .csk-preference-center {
+            background: var(--csk-bg-white); border: 1px solid var(--csk-border);
+            border-radius: var(--csk-radius); padding: 28px; max-width: 600px; margin: 0 auto;
+        }
+        .csk-pref-freq-option {
+            display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; cursor: pointer;
+        }
+        .csk-pref-freq-option input { margin-top: 4px; accent-color: var(--csk-primary); }
+        .csk-pref-freq-label strong { display: block; font-size: 14px; }
+        .csk-pref-freq-label span { display: block; font-size: 12px; color: var(--csk-text-secondary); }
+
+        /* ============================================================
+           ALERTS
+           ============================================================ */
+        .csk-alert {
+            padding: 14px; border-radius: var(--csk-radius); font-size: 14px;
+            display: flex; align-items: flex-start; gap: 8px; margin-bottom: 16px;
+        }
+        .csk-alert svg { width: 20px; height: 20px; flex-shrink: 0; margin-top: 1px; }
+        .csk-alert-success { background-color: var(--csk-success-light); color: #1a7a42; border: 1px solid var(--csk-success); }
+        .csk-alert-info { background-color: #D6EAF8; color: var(--csk-primary); border: 1px solid var(--csk-primary-light); }
+
+        /* ============================================================
+           TOAST
+           ============================================================ */
+        .csk-toast {
+            position: fixed; bottom: 24px; right: 24px; padding: 14px 24px;
+            background-color: var(--csk-accent); color: #fff; border-radius: var(--csk-radius);
+            box-shadow: var(--csk-shadow-lg); font-size: 14px; font-weight: 600; z-index: 10001;
+            transform: translateY(100px); opacity: 0; transition: all var(--csk-transition-slow); max-width: 420px;
+        }
+        .csk-toast.show { transform: translateY(0); opacity: 1; }
+
+        /* ============================================================
+           EMPTY STATE
+           ============================================================ */
+        .csk-empty-state { text-align: center; padding: 48px 24px; color: var(--csk-text-secondary); }
+        .csk-empty-state h3 { font-size: 18px; color: var(--csk-text); margin: 0 0 8px; }
+        .csk-empty-state p { font-size: 14px; margin: 0 0 16px; max-width: 400px; margin-left: auto; margin-right: auto; }
+
+        /* ============================================================
+           PAGINATION
+           ============================================================ */
+        .csk-pagination { display: flex; justify-content: center; align-items: center; gap: 4px; margin-top: 32px; }
+        .csk-page-btn {
+            min-width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
+            border: 1px solid var(--csk-border); border-radius: var(--csk-radius-sm);
+            background: #fff; color: var(--csk-text); font-size: 14px; cursor: pointer;
+            transition: all var(--csk-transition);
+        }
+        .csk-page-btn:hover { border-color: var(--csk-primary); color: var(--csk-primary); }
+        .csk-page-btn.active { background-color: var(--csk-primary); border-color: var(--csk-primary); color: #fff; }
+
+        /* ============================================================
+           SUCCESS STATE (Support Form)
+           ============================================================ */
+        .csk-success-state { text-align: center; padding: 40px 16px; }
+        .csk-success-state .icon { font-size: 56px; margin-bottom: 16px; }
+        .csk-success-state h2 { color: var(--csk-primary); margin-bottom: 8px; }
+        .csk-success-state p { color: var(--csk-text-secondary); max-width: 400px; margin: 0 auto 24px; }
+
+        /* ============================================================
+           TWO-COL FORM ROW
+           ============================================================ */
+        .csk-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 480px) { .csk-form-row { grid-template-columns: 1fr; } }
+
+        /* ============================================================
+           ADMIN DASHBOARD (embedded preview)
+           ============================================================ */
+        .csk-admin-preview {
+            background: #fff; border: 1px solid var(--csk-border); border-radius: var(--csk-radius);
+            padding: 24px; margin-top: 24px;
+        }
+        .csk-admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 24px; }
+        .csk-stat-card {
+            background: var(--csk-bg); border: 1px solid var(--csk-border-light);
+            border-radius: var(--csk-radius); padding: 16px; text-align: center;
+            transition: transform var(--csk-transition);
+        }
+        .csk-stat-card:hover { transform: translateY(-2px); }
+        .csk-stat-value { font-size: 32px; font-weight: 800; color: var(--csk-primary); line-height: 1; }
+        .csk-stat-value.accent { color: var(--csk-accent); }
+        .csk-stat-value.gold { color: var(--csk-secondary); }
+        .csk-stat-label { font-size: 12px; font-weight: 600; color: var(--csk-text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+
+        /* Mockup banner */
+        .mockup-banner {
+            background: linear-gradient(90deg, var(--csk-secondary) 0%, #c9a22e 100%);
+            color: var(--csk-primary-dark); text-align: center; padding: 10px 16px;
+            font-size: 13px; font-weight: 700; letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Mockup Banner -->
+<div class="mockup-banner">
+    INTERACTIVE MOCKUP &mdash; CSK Volunteer Management System &mdash; Congregation Shaarei Kodesh
+</div>
+
+<!-- ================================================================
+     MAIN APP
+     ================================================================ -->
+<div class="csk-container" x-data="mockApp()" x-cloak>
+
+    <!-- HERO -->
+    <div class="csk-hero">
+        <h1>Volunteer with <span class="highlight">CSK</span></h1>
+        <p>Discover opportunities to share your gifts and strengthen our community.</p>
+    </div>
+
+    <!-- TABS -->
+    <div class="csk-tabs" role="tablist">
+        <button class="csk-tab" :class="{ active: view === 'browse' }" @click="view = 'browse'">Browse Opportunities</button>
+        <button class="csk-tab" :class="{ active: view === 'support' }" @click="view = 'support'">Request Support</button>
+        <button class="csk-tab" :class="{ active: view === 'prefs' }" @click="view = 'prefs'">My Preferences</button>
+        <button class="csk-tab" :class="{ active: view === 'admin' }" @click="view = 'admin'" style="margin-left:auto;color:var(--csk-secondary);">Admin Preview</button>
+    </div>
+
+    <!-- ============================================================
+         BROWSE VIEW
+         ============================================================ -->
+    <div x-show="view === 'browse'" x-transition>
+
+        <!-- Mobile toggle -->
+        <button class="csk-filter-toggle" @click="filtersOpen = !filtersOpen">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2.586a1 1 0 0 1-.293.707l-6.414 6.414a1 1 0 0 0-.293.707V17l-4 4v-6.586a1 1 0 0 0-.293-.707L3.293 7.293A1 1 0 0 1 3 6.586V4Z"/></svg>
+            <span x-text="filtersOpen ? 'Hide Filters' : 'Show Filters'"></span>
+        </button>
+
+        <div class="csk-main-layout">
+
+            <!-- SIDEBAR -->
+            <aside class="csk-sidebar">
+                <div class="csk-filter-panel" :class="{ collapsed: !filtersOpen }">
+                    <!-- Search -->
+                    <div class="csk-filter-section">
+                        <div class="csk-search-wrapper">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
+                            <input type="search" class="csk-search-input" placeholder="Search opportunities..." x-model="search" @input="applyFilters()">
+                        </div>
+                    </div>
+                    <!-- Committee -->
+                    <div class="csk-filter-section">
+                        <h3>Committee</h3>
+                        <select class="csk-select" x-model="filterCommittee" @change="applyFilters()">
+                            <option value="">All Committees</option>
+                            <template x-for="c in committees" :key="c"><option :value="c" x-text="c"></option></template>
+                        </select>
+                    </div>
+                    <!-- Type -->
+                    <div class="csk-filter-section">
+                        <h3>Time Commitment</h3>
+                        <div class="csk-checkbox-group">
+                            <label class="csk-checkbox-label"><input type="radio" name="tf" value="" x-model="filterType" @change="applyFilters()"> All</label>
+                            <label class="csk-checkbox-label"><input type="radio" name="tf" value="one-time" x-model="filterType" @change="applyFilters()"> One-Time</label>
+                            <label class="csk-checkbox-label"><input type="radio" name="tf" value="recurring" x-model="filterType" @change="applyFilters()"> Recurring</label>
+                            <label class="csk-checkbox-label"><input type="radio" name="tf" value="ongoing" x-model="filterType" @change="applyFilters()"> Ongoing</label>
+                        </div>
+                    </div>
+                    <!-- Day -->
+                    <div class="csk-filter-section">
+                        <h3>Day of Week</h3>
+                        <div class="csk-checkbox-group">
+                            <label class="csk-checkbox-label"><input type="radio" name="df" value="" x-model="filterDay" @change="applyFilters()"> Any</label>
+                            <label class="csk-checkbox-label"><input type="radio" name="df" value="weekday" x-model="filterDay" @change="applyFilters()"> Weekday</label>
+                            <label class="csk-checkbox-label"><input type="radio" name="df" value="weekend" x-model="filterDay" @change="applyFilters()"> Weekend</label>
+                        </div>
+                    </div>
+                    <!-- Time of Day -->
+                    <div class="csk-filter-section">
+                        <h3>Time of Day</h3>
+                        <div class="csk-checkbox-group">
+                            <label class="csk-checkbox-label"><input type="radio" name="tod" value="" x-model="filterTOD" @change="applyFilters()"> Any</label>
+                            <label class="csk-checkbox-label"><input type="radio" name="tod" value="morning" x-model="filterTOD" @change="applyFilters()"> Morning</label>
+                            <label class="csk-checkbox-label"><input type="radio" name="tod" value="afternoon" x-model="filterTOD" @change="applyFilters()"> Afternoon</label>
+                            <label class="csk-checkbox-label"><input type="radio" name="tod" value="evening" x-model="filterTOD" @change="applyFilters()"> Evening</label>
+                        </div>
+                    </div>
+                    <!-- Urgent -->
+                    <div class="csk-filter-section">
+                        <div class="csk-toggle-wrapper">
+                            <button class="csk-toggle" :class="{ on: urgentOnly }" @click="urgentOnly = !urgentOnly; applyFilters()" type="button"></button>
+                            <span class="csk-toggle-label">Show only urgent needs</span>
+                        </div>
+                    </div>
+                    <div class="csk-filter-actions" x-show="hasFilters">
+                        <button class="csk-btn csk-btn-secondary csk-btn-sm csk-btn-block" @click="clearFilters()">Clear All Filters</button>
+                    </div>
+                    <div class="csk-filter-count"><span x-text="filtered.length"></span> opportunities found</div>
+                </div>
+            </aside>
+
+            <!-- CONTENT -->
+            <main class="csk-content">
+                <!-- Cards -->
+                <div class="csk-opportunity-grid">
+                    <template x-for="opp in filtered" :key="opp.id">
+                        <article class="csk-card">
+                            <div class="csk-card-header">
+                                <span class="csk-badge csk-badge-committee" x-text="opp.committee"></span>
+                                <div style="display:flex;gap:4px;">
+                                    <span class="csk-badge csk-badge-type" x-text="opp.typeLabel"></span>
+                                    <span class="csk-badge csk-badge-urgent" x-show="opp.urgent">URGENT</span>
+                                </div>
+                            </div>
+                            <h3 class="csk-card-title" x-text="opp.title"></h3>
+                            <p class="csk-card-description" x-text="opp.shortDesc"></p>
+                            <div class="csk-card-meta">
+                                <div class="csk-card-meta-item" x-show="opp.date">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"/></svg>
+                                    <span x-text="opp.date"></span>
+                                </div>
+                                <div class="csk-card-meta-item">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+                                    <span x-text="opp.duration"></span>
+                                </div>
+                                <div class="csk-card-meta-item" x-show="opp.location">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg>
+                                    <span x-text="opp.location"></span>
+                                </div>
+                            </div>
+                            <div class="csk-spots-bar">
+                                <div class="csk-spots-text">
+                                    <span class="filled" x-text="opp.filled"></span>
+                                    <span class="total"> of <span x-text="opp.needed"></span> spots filled</span>
+                                </div>
+                                <div class="csk-progress"><div class="csk-progress-bar" :class="opp.pctClass" :style="'width:'+opp.pct+'%'"></div></div>
+                            </div>
+                            <div class="csk-card-actions">
+                                <button class="csk-btn csk-btn-secondary csk-btn-sm" @click="openDetail(opp)">Learn More</button>
+                                <button class="csk-btn csk-btn-accent csk-btn-sm" @click="openSignup(opp)" :disabled="opp.filled >= opp.needed" x-text="opp.filled >= opp.needed ? 'Full' : 'Sign Up Now &rarr;'"></button>
+                            </div>
+                        </article>
+                    </template>
+                </div>
+                <!-- Empty -->
+                <div class="csk-empty-state" x-show="filtered.length === 0">
+                    <h3>No Opportunities Found</h3>
+                    <p>Try adjusting your filters or check back soon for new opportunities.</p>
+                    <button class="csk-btn csk-btn-primary" @click="clearFilters()">Clear Filters</button>
+                </div>
+                <!-- Pagination -->
+                <div class="csk-pagination" x-show="filtered.length > 0">
+                    <button class="csk-page-btn active">1</button>
+                    <button class="csk-page-btn">2</button>
+                    <button class="csk-page-btn">3</button>
+                    <button class="csk-page-btn">&raquo;</button>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         SUPPORT VIEW
+         ============================================================ -->
+    <div x-show="view === 'support'" x-transition>
+        <div class="csk-support-form" x-show="!supportSubmitted">
+            <h2>Request Community Support</h2>
+            <p class="csk-form-intro">Our community is here for you. Whether you need a meal, a ride, a visit, or just someone to talk to, please let us know how we can help. All requests are handled with care and confidentiality.</p>
+            <div class="csk-privacy-notice">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/></svg>
+                <span>Your privacy is important to us. You control who sees your request. By default, only the Sunshine Committee will receive it.</span>
+            </div>
+
+            <h3 class="csk-section-heading">Your Information</h3>
+            <div class="csk-form-group"><label class="csk-form-label">Your Name <span class="required">*</span></label><input type="text" class="csk-form-input" placeholder="Your full name" value="Sarah Cohen"></div>
+            <div class="csk-form-row">
+                <div class="csk-form-group"><label class="csk-form-label">Email <span class="required">*</span></label><input type="email" class="csk-form-input" placeholder="your@email.com" value="sarah@example.com"></div>
+                <div class="csk-form-group"><label class="csk-form-label">Phone</label><input type="tel" class="csk-form-input" placeholder="(555) 123-4567"></div>
+            </div>
+
+            <h3 class="csk-section-heading">Type of Support Needed <span style="color:var(--csk-error);">*</span></h3>
+            <div class="csk-support-type-grid">
+                <button type="button" class="csk-support-type-btn" :class="{ selected: supportType === 'meals' }" @click="supportType = 'meals'"><span class="icon">&#127858;</span><span>Meals</span></button>
+                <button type="button" class="csk-support-type-btn" :class="{ selected: supportType === 'rides' }" @click="supportType = 'rides'"><span class="icon">&#128663;</span><span>Rides</span></button>
+                <button type="button" class="csk-support-type-btn" :class="{ selected: supportType === 'visits' }" @click="supportType = 'visits'"><span class="icon">&#128075;</span><span>Visits</span></button>
+                <button type="button" class="csk-support-type-btn" :class="{ selected: supportType === 'prayer' }" @click="supportType = 'prayer'"><span class="icon">&#128591;</span><span>Prayer</span></button>
+                <button type="button" class="csk-support-type-btn" :class="{ selected: supportType === 'technical' }" @click="supportType = 'technical'"><span class="icon">&#128187;</span><span>Tech Help</span></button>
+                <button type="button" class="csk-support-type-btn" :class="{ selected: supportType === 'other' }" @click="supportType = 'other'"><span class="icon">&#10024;</span><span>Other</span></button>
+            </div>
+
+            <h3 class="csk-section-heading">Urgency Level</h3>
+            <div class="csk-urgency-group">
+                <button type="button" class="csk-urgency-btn" :class="{ selected: supportUrgency === 'routine' }" @click="supportUrgency = 'routine'">Routine</button>
+                <button type="button" class="csk-urgency-btn" :class="{ selected: supportUrgency === 'soon' }" @click="supportUrgency = 'soon'">Soon</button>
+                <button type="button" class="csk-urgency-btn" :class="{ selected: supportUrgency === 'urgent', urgent: supportUrgency === 'urgent' }" @click="supportUrgency = 'urgent'">Urgent</button>
+            </div>
+
+            <h3 class="csk-section-heading">Expected Duration <span style="color:var(--csk-error);">*</span></h3>
+            <div class="csk-urgency-group">
+                <button type="button" class="csk-urgency-btn" :class="{ selected: supportDuration === 'one-time' }" @click="supportDuration = 'one-time'">One-Time</button>
+                <button type="button" class="csk-urgency-btn" :class="{ selected: supportDuration === 'few-days' }" @click="supportDuration = 'few-days'">A Few Days</button>
+                <button type="button" class="csk-urgency-btn" :class="{ selected: supportDuration === 'week' }" @click="supportDuration = 'week'">A Week</button>
+                <button type="button" class="csk-urgency-btn" :class="{ selected: supportDuration === 'ongoing' }" @click="supportDuration = 'ongoing'">Ongoing</button>
+            </div>
+
+            <div class="csk-form-group" style="margin-top:24px;"><label class="csk-form-label">Please Tell Us More <span class="required">*</span></label><textarea class="csk-form-textarea" placeholder="Please share any details that would help us provide the best support for you..."></textarea></div>
+            <div class="csk-form-group"><label class="csk-form-label">Best Times for Help</label><input type="text" class="csk-form-input" placeholder="e.g., Weekday mornings, Sunday afternoons"></div>
+
+            <h3 class="csk-section-heading">Privacy Preference</h3>
+            <div class="csk-form-group"><select class="csk-form-select"><option>Sunshine Committee Only (most private)</option><option>Share with a Specific Committee</option><option>Open to All Congregants</option></select></div>
+
+            <div class="csk-form-group"><label class="csk-form-label">How should we contact you?</label>
+                <div class="csk-radio-group">
+                    <label class="csk-radio-label"><input type="radio" name="contact" checked> Email</label>
+                    <label class="csk-radio-label"><input type="radio" name="contact"> Phone</label>
+                    <label class="csk-radio-label"><input type="radio" name="contact"> Either</label>
+                </div>
+            </div>
+
+            <div style="margin-top:28px;"><button class="csk-btn csk-btn-accent csk-btn-lg csk-btn-block" @click="supportSubmitted = true">Submit Request</button></div>
+        </div>
+
+        <!-- Success -->
+        <div class="csk-support-form" x-show="supportSubmitted">
+            <div class="csk-success-state">
+                <div class="icon">&#128153;</div>
+                <h2>Request Submitted</h2>
+                <p>Your request has been submitted. Our caring community will be in touch soon.</p>
+                <button class="csk-btn csk-btn-primary" @click="supportSubmitted = false">Submit Another Request</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         PREFERENCES VIEW
+         ============================================================ -->
+    <div x-show="view === 'prefs'" x-transition>
+        <div class="csk-preference-center">
+            <h2 style="color:var(--csk-primary);margin:0 0 6px;">Communication Preferences</h2>
+            <p style="color:var(--csk-text-secondary);font-size:14px;margin-bottom:24px;">Choose how you want to stay informed about volunteer opportunities at CSK.</p>
+
+            <div class="csk-form-group">
+                <label class="csk-form-label">Email Frequency</label>
+                <p style="font-size:13px;color:var(--csk-text-secondary);margin:0 0 10px;">How often would you like to hear about new volunteer opportunities?</p>
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                    <label class="csk-pref-freq-option"><input type="radio" name="freq" value="immediate" x-model="prefFreq"><div class="csk-pref-freq-label"><strong>Immediate</strong><span>Get notified right away when new opportunities matching your interests are posted</span></div></label>
+                    <label class="csk-pref-freq-option"><input type="radio" name="freq" value="daily" x-model="prefFreq"><div class="csk-pref-freq-label"><strong>Daily Digest</strong><span>One email per day with all new opportunities</span></div></label>
+                    <label class="csk-pref-freq-option"><input type="radio" name="freq" value="weekly" x-model="prefFreq"><div class="csk-pref-freq-label"><strong>Weekly Roundup</strong><span>A weekly summary of all available opportunities</span></div></label>
+                    <label class="csk-pref-freq-option"><input type="radio" name="freq" value="never" x-model="prefFreq"><div class="csk-pref-freq-label"><strong>None</strong><span>I'll check the website when I'm ready</span></div></label>
+                </div>
+            </div>
+
+            <div class="csk-form-group" style="margin-top:24px;">
+                <label class="csk-form-label">Committee Interests</label>
+                <p style="font-size:13px;color:var(--csk-text-secondary);margin:0 0 10px;">Select the committees you're interested in:</p>
+                <div class="csk-checkbox-group" style="flex-direction:column;gap:4px;">
+                    <template x-for="c in committees" :key="c">
+                        <label class="csk-checkbox-label" style="width:100%;justify-content:flex-start;"><input type="checkbox"> <span x-text="c"></span></label>
+                    </template>
+                </div>
+            </div>
+
+            <div class="csk-form-group" style="margin-top:24px;">
+                <label class="csk-form-label">Opportunity Types</label>
+                <div class="csk-checkbox-group">
+                    <label class="csk-checkbox-label"><input type="checkbox" checked> One-Time</label>
+                    <label class="csk-checkbox-label"><input type="checkbox" checked> Recurring</label>
+                    <label class="csk-checkbox-label"><input type="checkbox"> Ongoing</label>
+                </div>
+            </div>
+
+            <div class="csk-form-group" style="margin-top:20px;"><label class="csk-checkbox-label" style="border:none;padding:0;"><input type="checkbox" checked> <strong>Subscribe to the volunteer newsletter</strong></label></div>
+            <div class="csk-form-group" style="margin-top:8px;"><label class="csk-checkbox-label" style="border:none;padding:0;"><input type="checkbox"> <strong>Enable SMS updates for urgent needs</strong></label></div>
+
+            <div class="csk-alert csk-alert-success" x-show="prefSaved" x-transition style="margin-top:16px;">Your preferences have been saved!</div>
+
+            <div style="margin-top:24px;"><button class="csk-btn csk-btn-primary csk-btn-lg" @click="prefSaved = true; setTimeout(() => prefSaved = false, 3000)">Save Preferences</button></div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         ADMIN PREVIEW
+         ============================================================ -->
+    <div x-show="view === 'admin'" x-transition>
+        <div class="csk-admin-preview">
+            <h2 style="color:var(--csk-primary);margin:0 0 20px;font-size:22px;">Admin Dashboard</h2>
+            <div class="csk-admin-stats">
+                <div class="csk-stat-card"><div class="csk-stat-value">12</div><div class="csk-stat-label">Active Opportunities</div></div>
+                <div class="csk-stat-card"><div class="csk-stat-value accent">87</div><div class="csk-stat-label">Total Volunteers</div></div>
+                <div class="csk-stat-card"><div class="csk-stat-value">14</div><div class="csk-stat-label">Active Committees</div></div>
+                <div class="csk-stat-card"><div class="csk-stat-value" style="color:var(--csk-warning);">3</div><div class="csk-stat-label">Open Requests</div></div>
+                <div class="csk-stat-card"><div class="csk-stat-value gold">342.5</div><div class="csk-stat-label">Total Hours</div></div>
+                <div class="csk-stat-card"><div class="csk-stat-value accent">23</div><div class="csk-stat-label">Signups This Month</div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+                <div>
+                    <h3 style="font-size:15px;font-weight:700;color:var(--csk-text);margin:0 0 12px;">Recent Activity</h3>
+                    <div style="font-size:13px;color:var(--csk-text-secondary);line-height:2;">
+                        <div>&#9829; <strong style="color:var(--csk-primary);">Sarah Cohen</strong> signed up for Kiddush Setup Help</div>
+                        <div>&#9829; <strong style="color:var(--csk-primary);">David Levy</strong> signed up for Torah Reading</div>
+                        <div>&#128276; New support request: Meal delivery</div>
+                        <div>&#9829; <strong style="color:var(--csk-primary);">Rachel Green</strong> signed up for Sukkah Build</div>
+                        <div>&#127942; <strong style="color:var(--csk-primary);">Michael Ross</strong> reached 50 volunteer hours!</div>
+                    </div>
+                </div>
+                <div>
+                    <h3 style="font-size:15px;font-weight:700;color:var(--csk-text);margin:0 0 12px;">By Committee</h3>
+                    <div style="font-size:13px;">
+                        <template x-for="c in [['Kiddush & Meal Help',4],['Ritual',3],['Sunshine',2],['Social Action',2],['Programming',1]]" :key="c[0]">
+                            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--csk-border-light);">
+                                <span x-text="c[0]" style="font-weight:600;"></span>
+                                <span style="background:var(--csk-primary);color:#fff;padding:1px 10px;border-radius:100px;font-size:12px;font-weight:700;" x-text="c[1]"></span>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         DETAIL MODAL
+         ============================================================ -->
+    <div class="csk-modal-overlay" :class="{ active: detailOpen }" @click.self="detailOpen = false" @keydown.escape.window="detailOpen = false">
+        <div class="csk-modal" @click.stop x-show="detailOpp">
+            <div class="csk-modal-header">
+                <h2 x-text="detailOpp?.title"></h2>
+                <button class="csk-modal-close" @click="detailOpen = false"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg></button>
+            </div>
+            <div class="csk-modal-body">
+                <div class="csk-detail-badges">
+                    <span class="csk-badge csk-badge-committee" x-text="detailOpp?.committee"></span>
+                    <span class="csk-badge csk-badge-type" x-text="detailOpp?.typeLabel"></span>
+                    <span class="csk-badge csk-badge-urgent" x-show="detailOpp?.urgent">URGENT</span>
+                </div>
+                <div class="csk-detail-description" x-text="detailOpp?.fullDesc"></div>
+                <div class="csk-detail-info-grid">
+                    <div class="csk-detail-info-item" x-show="detailOpp?.date"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"/></svg><div><div class="csk-detail-info-label">When</div><div class="csk-detail-info-value" x-text="detailOpp?.date"></div></div></div>
+                    <div class="csk-detail-info-item" x-show="detailOpp?.location"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg><div><div class="csk-detail-info-label">Where</div><div class="csk-detail-info-value" x-text="detailOpp?.location"></div></div></div>
+                    <div class="csk-detail-info-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg><div><div class="csk-detail-info-label">Contact</div><div class="csk-detail-info-value" x-text="detailOpp?.contact"></div></div></div>
+                    <div class="csk-detail-info-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z"/></svg><div><div class="csk-detail-info-label">Spots</div><div class="csk-detail-info-value"><span x-text="detailOpp?.filled"></span> of <span x-text="detailOpp?.needed"></span> filled</div></div></div>
+                </div>
+                <div x-show="detailOpp?.skills?.length" style="margin-bottom:16px;"><div class="csk-detail-info-label" style="margin-bottom:6px;">Skills / Tags</div><div class="csk-tags"><template x-for="s in detailOpp?.skills || []" :key="s"><span class="csk-tag" x-text="s"></span></template></div></div>
+                <div style="margin-top:20px;"><div class="csk-detail-info-label" style="margin-bottom:6px;">Already Signed Up</div>
+                    <ul class="csk-signup-list">
+                        <template x-for="n in detailOpp?.signups || []" :key="n"><li><span class="csk-signup-avatar" x-text="n.split(' ').map(w=>w[0]).join('')"></span><span x-text="n"></span></li></template>
+                    </ul>
+                </div>
+            </div>
+            <div class="csk-modal-footer">
+                <button class="csk-btn csk-btn-secondary" @click="detailOpen = false">Close</button>
+                <button class="csk-btn csk-btn-accent" @click="detailOpen = false; openSignup(detailOpp)">Sign Up Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         SIGNUP MODAL
+         ============================================================ -->
+    <div class="csk-modal-overlay" :class="{ active: signupOpen }" @click.self="signupOpen = false" @keydown.escape.window="signupOpen = false">
+        <div class="csk-modal" @click.stop>
+            <div class="csk-modal-header">
+                <h2>Sign Up to Volunteer</h2>
+                <button class="csk-modal-close" @click="signupOpen = false"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg></button>
+            </div>
+            <div class="csk-modal-body">
+                <p style="color:var(--csk-text-secondary);margin-bottom:20px;">Signing up for: <strong x-text="signupOpp?.title" style="color:var(--csk-primary);"></strong></p>
+                <div class="csk-form-group"><label class="csk-form-label">Full Name <span class="required">*</span></label><input type="text" class="csk-form-input" placeholder="Your full name" value="Sarah Cohen"></div>
+                <div class="csk-form-group"><label class="csk-form-label">Email Address <span class="required">*</span></label><input type="email" class="csk-form-input" placeholder="your.email@example.com" value="sarah@shaareikodesh.org"></div>
+                <div class="csk-form-group"><label class="csk-form-label">Phone Number</label><input type="tel" class="csk-form-input" placeholder="(555) 123-4567"></div>
+                <div class="csk-form-group"><label class="csk-form-label">Availability Notes</label><textarea class="csk-form-textarea" rows="2" placeholder="Any scheduling notes or preferences..."></textarea></div>
+                <div class="csk-form-group"><label class="csk-form-label">Relevant Skills or Experience</label><input type="text" class="csk-form-input" placeholder="e.g., cooking, driving, languages..."></div>
+                <div class="csk-form-group"><label class="csk-form-label">Preferred Contact Method</label>
+                    <div class="csk-radio-group">
+                        <label class="csk-radio-label"><input type="radio" name="pc" checked> Email</label>
+                        <label class="csk-radio-label"><input type="radio" name="pc"> Phone</label>
+                        <label class="csk-radio-label"><input type="radio" name="pc"> Either</label>
+                    </div>
+                </div>
+            </div>
+            <div class="csk-modal-footer">
+                <button class="csk-btn csk-btn-secondary" @click="signupOpen = false">Cancel</button>
+                <button class="csk-btn csk-btn-accent" @click="signupOpen = false; showToast()">Sign Me Up!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="csk-toast" :class="{ show: toastVisible }" x-text="toastMsg"></div>
+
+</div>
+
+<!-- ================================================================
+     ALPINE.JS DATA
+     ================================================================ -->
+<script>
+function mockApp() {
+    return {
+        view: 'browse',
+        filtersOpen: true,
+        search: '',
+        filterCommittee: '',
+        filterType: '',
+        filterDay: '',
+        filterTOD: '',
+        urgentOnly: false,
+
+        // Modals
+        detailOpen: false, detailOpp: null,
+        signupOpen: false, signupOpp: null,
+
+        // Support form
+        supportType: '', supportUrgency: 'routine', supportDuration: '', supportSubmitted: false,
+
+        // Preferences
+        prefFreq: 'weekly', prefSaved: false,
+
+        // Toast
+        toastVisible: false, toastMsg: '',
+
+        committees: [
+            'Membership','Haverim','Programming','Kiddush & Meal Help','Israel','Youth',
+            'Strategic Planning','Spiritual Life & Holidays','Social Action','Fundraising',
+            'High Holidays','Sunshine','Sisterhood/Kol Isha',"Men's Club",'Ritual',
+            'House & Renovation','Gala'
+        ],
+
+        opportunities: [
+            { id:1, title:'Kiddush Setup & Cleanup', committee:'Kiddush & Meal Help', type:'recurring', typeLabel:'Recurring', date:'Every Friday, 3:00 PM', duration:'2 hours', location:'CSK Main Hall', filled:3, needed:5, urgent:false, shortDesc:'Help make Shabbat special by setting up tables and arranging kiddush items for the community.', fullDesc:'Join our weekly kiddush team! You\'ll help set up folding tables, arrange tablecloths, set out plates and cups, and prepare the kiddush food display. After services, help with cleanup and putting everything away. No experience needed — we\'ll show you the ropes!', contact:'Ruth Goldberg', skills:['setup','food handling'], signups:['David Levy','Rachel Green','Michael Ross'], tod:'afternoon', day:'weekend' },
+            { id:2, title:'Torah Reading — Shabbat Morning', committee:'Ritual', type:'recurring', typeLabel:'Recurring', date:'Sat, Mar 15, 2026 at 9:30 AM', duration:'30 min', location:'CSK Sanctuary', filled:1, needed:2, urgent:true, shortDesc:'Read Torah for Shabbat morning services. Hebrew reading proficiency required.', fullDesc:'We need Torah readers for upcoming Shabbat services. You\'ll read a designated aliyah from the Torah scroll during Shabbat morning services. Hebrew reading proficiency is required. Our gabbai will provide the specific reading assignment and can arrange a practice session.', contact:'Rabbi Joshua', skills:['Hebrew reading','Torah cantillation'], signups:['Aaron Schwartz'], tod:'morning', day:'weekend' },
+            { id:3, title:'Meal Delivery — Chesed Program', committee:'Sunshine', type:'ongoing', typeLabel:'Ongoing', date:null, duration:'1-2 hours', location:'Various locations', filled:4, needed:8, urgent:true, shortDesc:'Deliver home-cooked meals to community members experiencing illness or loss.', fullDesc:'Our Chesed meal delivery program provides comfort through food. Volunteers pick up prepared meals and deliver them to community members in need. Deliveries are typically within the Boca Raton area. You\'ll need a car and about 1-2 hours of availability. We coordinate deliveries based on your schedule.', contact:'Linda Shapiro', skills:['driving','friendly'], signups:['Sarah Cohen','Josh Miller','Nancy Klein','Ben Gold'], tod:'flexible', day:'weekday' },
+            { id:4, title:'Sukkah Build & Decoration', committee:'Spiritual Life & Holidays', type:'one-time', typeLabel:'One-Time', date:'Sun, Oct 5, 2026 at 9:00 AM', duration:'4 hours', location:'CSK Parking Lot', filled:6, needed:10, urgent:false, shortDesc:'Help build and beautifully decorate our community sukkah for the holiday of Sukkot.', fullDesc:'Join us for a fun morning of building and decorating our community sukkah! We\'ll assemble the frame, hang decorations, and create a welcoming space for the Sukkot holiday. Bring your creativity! Snacks and drinks provided. Families welcome — kids can help with decorations.', contact:'Mark Davidson', skills:['physical labor','creativity'], signups:['David Levy','Rachel Green','Michael Ross','Sarah Cohen','Josh Miller','Ben Gold'], tod:'morning', day:'weekend' },
+            { id:5, title:'Livestream Tech Operator', committee:'House & Renovation', type:'recurring', typeLabel:'Recurring', date:'Every Shabbat, 9:00 AM', duration:'2.5 hours', location:'CSK A/V Booth', filled:1, needed:3, urgent:false, shortDesc:'Operate livestream cameras and sound equipment during Shabbat and holiday services.', fullDesc:'Be our eyes and ears for the virtual community! You\'ll operate the livestream camera, manage audio levels, and monitor the online stream during services. Training provided on all equipment. Basic comfort with technology helpful but not required.', contact:'Jake Rosenberg', skills:['technology','A/V'], signups:['Tim Chen'], tod:'morning', day:'weekend' },
+            { id:6, title:'Adult Education — Shavuot Teaching', committee:'Programming', type:'one-time', typeLabel:'One-Time', date:'Thu, May 28, 2026 at 7:30 PM', duration:'1 hour', location:'CSK Library', filled:0, needed:3, urgent:false, shortDesc:'Lead a short teaching session during our Shavuot all-night learning event (Tikkun Leil).', fullDesc:'Share your knowledge and passion! We\'re looking for community members to lead 30-60 minute teaching sessions on topics of Jewish interest during our Shavuot Tikkun Leil. Topics can range from Torah study to Jewish history, philosophy, arts, or current events. All levels of expertise welcome.', contact:'Rabbi Joshua', skills:['public speaking','teaching'], signups:[], tod:'evening', day:'weekday' },
+            { id:7, title:'New Member Welcome Committee', committee:'Membership', type:'ongoing', typeLabel:'Ongoing', date:null, duration:'Varies', location:'CSK & Community', filled:5, needed:6, urgent:false, shortDesc:'Welcome new families to CSK with personal outreach, Shabbat invitations, and community introductions.', fullDesc:'Help new members feel at home! As a welcome ambassador, you\'ll reach out to new families, invite them for Shabbat, introduce them to other members with similar interests, and be their go-to person for questions about CSK. A warm smile and genuine interest in people is all you need.', contact:'Beth Marcus', skills:['people skills','hospitality'], signups:['Nancy Klein','Ruth Goldberg','Sarah Cohen','David Levy','Linda Shapiro'], tod:'flexible', day:'weekday' },
+            { id:8, title:'Grant Writing Support', committee:'Fundraising', type:'one-time', typeLabel:'One-Time', date:'By Mar 30, 2026', duration:'10-15 hours', location:'Remote', filled:0, needed:2, urgent:false, shortDesc:'Help research and write grant applications to support CSK programming and facilities.', fullDesc:'Use your writing skills to help CSK secure funding! We\'re applying for several grants to support our programming and facility improvements. You\'ll help research grant opportunities, draft applications, and compile supporting materials. Experience with grant writing preferred but not required — enthusiasm and strong writing skills are key.', contact:'Amy Bernstein', skills:['writing','research','grants'], signups:[], tod:'flexible', day:'weekday' },
+            { id:9, title:'Wine Tasting Event Setup', committee:'Gala', type:'one-time', typeLabel:'One-Time', date:'Sat, Apr 18, 2026 at 6:00 PM', duration:'3 hours', location:'CSK Social Hall', filled:2, needed:5, urgent:false, shortDesc:'Help set up and serve at our annual wine tasting fundraiser event.', fullDesc:'Our annual wine tasting is one of CSK\'s premier social events! Volunteers help with table setup, wine station arrangement, greeting guests, and general event support. You\'ll also get to enjoy the event once your duties are done! Must be 21+.', contact:'Debbie Katz', skills:['event setup','hospitality'], signups:['Ben Gold','Rachel Green'], tod:'evening', day:'weekend' },
+            { id:10, title:'Greeting & Ushering — Shabbat', committee:'Spiritual Life & Holidays', type:'recurring', typeLabel:'Recurring', date:'Every Shabbat, 9:15 AM', duration:'30 min', location:'CSK Entrance', filled:4, needed:4, urgent:false, shortDesc:'Welcome chaverim and guests with a smile, hand out siddurim and chumashim.', fullDesc:'Be the first friendly face people see! Greeters and ushers welcome everyone arriving for Shabbat services, hand out prayer books, and help visitors find seats. It\'s a simple but meaningful way to make everyone feel at home at CSK.', contact:'Alan Fisher', skills:['friendly','welcoming'], signups:['Ruth Goldberg','David Levy','Nancy Klein','Tim Chen'], tod:'morning', day:'weekend' },
+        ],
+
+        filtered: [],
+
+        init() {
+            this.applyFilters();
+        },
+
+        get hasFilters() {
+            return this.search || this.filterCommittee || this.filterType || this.filterDay || this.filterTOD || this.urgentOnly;
+        },
+
+        applyFilters() {
+            let r = [...this.opportunities];
+            if (this.search) {
+                const q = this.search.toLowerCase();
+                r = r.filter(o => o.title.toLowerCase().includes(q) || o.shortDesc.toLowerCase().includes(q) || o.committee.toLowerCase().includes(q));
+            }
+            if (this.filterCommittee) r = r.filter(o => o.committee === this.filterCommittee);
+            if (this.filterType) r = r.filter(o => o.type === this.filterType);
+            if (this.filterDay === 'weekday') r = r.filter(o => o.day === 'weekday');
+            if (this.filterDay === 'weekend') r = r.filter(o => o.day === 'weekend');
+            if (this.filterTOD) r = r.filter(o => o.tod === this.filterTOD || o.tod === 'flexible');
+            if (this.urgentOnly) r = r.filter(o => o.urgent);
+
+            // Compute progress
+            r.forEach(o => {
+                o.pct = Math.min(100, Math.round((o.filled / o.needed) * 100));
+                o.pctClass = o.pct >= 100 ? 'full' : o.pct >= 80 ? 'almost-full' : '';
+            });
+
+            this.filtered = r;
+        },
+
+        clearFilters() {
+            this.search = ''; this.filterCommittee = ''; this.filterType = '';
+            this.filterDay = ''; this.filterTOD = ''; this.urgentOnly = false;
+            this.applyFilters();
+        },
+
+        openDetail(opp) { this.detailOpp = opp; this.detailOpen = true; },
+        openSignup(opp) { this.signupOpp = opp; this.signupOpen = true; },
+
+        showToast() {
+            this.toastMsg = "Thank you for signing up! You're helping make CSK a vibrant community. Check your email for confirmation.";
+            this.toastVisible = true;
+            setTimeout(() => this.toastVisible = false, 5000);
+        },
+    };
+}
+</script>
+
+</body>
+</html>
